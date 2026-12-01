@@ -179,6 +179,27 @@ config PX4_LEDS
 	  the RGB LEDs on which the PX4 zephyr_rgbled driver shows the system
 	  status.
 
+DT_CHOSEN_PX4_SAFETY_BUTTON := px4,safety-button
+
+config PX4_SAFETY_BUTTON
+	bool "Safety button for PX4"
+	default y
+	depends on $(dt_chosen_enabled,$(DT_CHOSEN_PX4_SAFETY_BUTTON))
+	select GPIO
+	help
+	  Read the button of the px4,safety-button chosen devicetree node with
+	  the Zephyr GPIO API, for the PX4 safety_button driver, which also blinks
+	  the safety LED of the px4,leds node.
+
+DT_COMPAT_PX4_LEDS := px4,leds
+
+config PX4_SAFETY_LED
+	def_bool $(dt_compat_any_has_prop,$(DT_COMPAT_PX4_LEDS),safety)
+	depends on PX4_SAFETY_BUTTON && PX4_LEDS
+	help
+	  The px4,leds devicetree node has a safety LED, which the PX4
+	  safety_button driver blinks.
+
 config PX4_ADC
 	bool "Board ADC for PX4"
 	default y
